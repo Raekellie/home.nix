@@ -1,4 +1,9 @@
-{config, ...}: {
+{
+	pkgs,
+	lib,
+	config,
+	...
+}: {
 	# References:
 	# https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html
 	# https://wiki.nixos.org/wiki/Samba#Server_setup; https://wiki.archlinux.org/title/Samba
@@ -54,14 +59,13 @@
 		hashedPasswordFile = config.sops.secrets.services-samba-user-password-photo-library.path;
 		isNormalUser = true;
 	};
-	system.activationScripts = {
+	systemd.services."samba-smbd".preStart =
 		# The password is repeated twice with newline characters as `smbpasswd` requires a password confirmatio even in
 		# non-interactive mode where input is piped in through stdin.
-		"custom_samba_user_passwords".text = ''
-      			/run/current-system/sw/bin/printf "$(/run/current-system/sw/bin/cat ${config.sops.secrets.services-samba-user-password-raquel.path})\n$(/run/current-system/sw/bin/cat ${config.sops.secrets.services-samba-user-password-raquel.path})\n" | /run/current-system/sw/bin/smbpasswd -sa samba-raquel
-      			/run/current-system/sw/bin/printf "$(/run/current-system/sw/bin/cat ${config.sops.secrets.services-samba-user-password-photo-library.path})\n$(/run/current-system/sw/bin/cat ${config.sops.secrets.services-samba-user-password-photo-library.path})\n" | /run/current-system/sw/bin/smbpasswd -sa samba-photo-library
+		''
+      ${lib.getExe' pkgs.coreutils "printf"} "$(${lib.getExe' pkgs.coreutils "cat"} ${config.sops.secrets.services-samba-user-password-raquel.path})\n$(${lib.getExe' pkgs.coreutils "cat"} ${config.sops.secrets.services-samba-user-password-raquel.path})\n" | ${lib.getExe' pkgs.samba "smbpasswd"} -sa samba-raquel
+      ${lib.getExe' pkgs.coreutils "printf"} "$(${lib.getExe' pkgs.coreutils "cat"} ${config.sops.secrets.services-samba-user-password-photo-library.path})\n$(${lib.getExe' pkgs.coreutils "cat"} ${config.sops.secrets.services-samba-user-password-photo-library.path})\n" | ${lib.getExe' pkgs.samba "smbpasswd"} -sa samba-photo-library
     '';
-	};
 
 	# Discoverability
 	services.samba-wsdd = {
