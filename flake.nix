@@ -2,7 +2,7 @@
 	description = "My lovely machines under Nix :3";
 
 	inputs = {
-		nixpkgs.url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
+		nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 		nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
 		home-manager = {
